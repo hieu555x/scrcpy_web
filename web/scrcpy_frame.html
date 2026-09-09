@@ -1641,27 +1641,6 @@ videoDecoder = null;
         }
       });
 
-      btnScreenshot.addEventListener("click", async () => {
-        if (!scrcpyClient || !videoWidth || !videoHeight) return;
-        btnScreenshot.disabled = true;
-        try {
-          const blob = await new Promise((resolve, reject) =>
-            videoCanvas.toBlob(
-              (b) =>
-                b ? resolve(b) : reject(new Error("Không tạo được ảnh từ khung hình")),
-              "image/png",
-            ),
-          );
-          await navigator.clipboard.write([
-            new ClipboardItem({ "image/png": blob }),
-          ]);
-          showButtonFeedback(btnScreenshot, "✓ Đã chép vào clipboard");
-        } catch (e) {
-          console.error("Lỗi chụp màn hình:", e);
-          showButtonFeedback(btnScreenshot, "✕ Lỗi chụp màn hình");
-        }
-      });
-
       // 5. Nhận sự kiện từ Flutter (phím điều hướng, ngắt kết nối).
       //    Đăng ký MỘT lần duy nhất ở mức top-level, có kiểm tra nguồn gốc.
       window.addEventListener("message", async (event) => {
