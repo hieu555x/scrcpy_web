@@ -1,7 +1,9 @@
 import 'dart:js_interop';
 import 'dart:ui_web' as ui;
+
 import 'package:flutter/foundation.dart';
 import 'package:web/web.dart' as web;
+
 import '../models/scrcpy_options.dart';
 import '../models/scrcpy_state.dart';
 import 'scrcpy_service.dart';
@@ -18,8 +20,9 @@ class ScrcpyWebSession implements ScrcpySession {
   final web.HTMLIFrameElement iframe;
 
   @override
-  final ValueNotifier<ScrcpyState> state =
-      ValueNotifier<ScrcpyState>(ScrcpyState.disconnected);
+  final ValueNotifier<ScrcpyState> state = ValueNotifier<ScrcpyState>(
+    ScrcpyState.disconnected,
+  );
 
   ScrcpyOptions options;
 
@@ -113,6 +116,9 @@ class ScrcpyWebService implements ScrcpyService {
 
   @override
   void Function(ScrcpySession session, bool muted)? onMuteStateChanged;
+
+  @override
+  void Function()? onConnectPressed;
 
   @override
   ScrcpySession createSession({ScrcpyOptions? options}) {

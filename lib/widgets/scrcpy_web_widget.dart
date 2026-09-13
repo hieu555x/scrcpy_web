@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+
 import '../models/scrcpy_state.dart';
+import '../screens/options_screen.dart';
 import '../services/scrcpy_service.dart';
 import '../services/scrcpy_service_stub.dart'
     if (dart.library.js_interop) '../services/scrcpy_web_service.dart';
@@ -53,7 +55,6 @@ class _ScrcpyWebWidgetState extends State<ScrcpyWebWidget> {
       (s) => s.id == sessionId,
       orElse: () => null as ScrcpySession,
     );
-    if (session == null) return;
     final newMuteState = !(_muteStates[sessionId] ?? false);
     _muteStates[sessionId] = newMuteState;
     session.setMuted(newMuteState);
@@ -101,7 +102,7 @@ class _ScrcpyWebWidgetState extends State<ScrcpyWebWidget> {
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
                       child: _viewModel.sessions.isEmpty
-                          ? EmptyStateHero(onConnect: _addSession)
+                          ? EmptyStateHero(onConnect: _showOptions)
                           : _buildStage(context),
                     ),
                   ),
@@ -114,6 +115,22 @@ class _ScrcpyWebWidgetState extends State<ScrcpyWebWidget> {
               ],
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  void _showOptions() {
+    if (!kIsWeb) return;
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => OptionsScreen(
+          options: _viewModel.currentOptions,
+          onOptionsChanged: _viewModel.setGlobalOptions,
+          onConnect: () {
+            Navigator.of(context).pop();
+            _addSession();
+          },
         ),
       ),
     );
@@ -214,8 +231,7 @@ class _ScrcpyWebWidgetState extends State<ScrcpyWebWidget> {
                               top: 10,
                               left: i * colWidth + 10,
                               child: ValueListenableBuilder<ScrcpyState>(
-                                valueListenable:
-                                    _viewModel.sessions[i].state,
+                                valueListenable: _viewModel.sessions[i].state,
                                 builder: (context, state, _) => _RegionBadge(
                                   label: 'Thiết bị ${i + 1}',
                                   stateColor: AppColors.stateColor(
@@ -231,9 +247,7 @@ class _ScrcpyWebWidgetState extends State<ScrcpyWebWidget> {
                               left: i * colWidth - 0.5,
                               width: 1,
                               height: constraints.maxHeight,
-                              child: ColoredBox(
-                                color: scheme.outlineVariant,
-                              ),
+                              child: ColoredBox(color: scheme.outlineVariant),
                             ),
                         ],
                       );
@@ -263,7 +277,7 @@ class _ScrcpyWebWidgetState extends State<ScrcpyWebWidget> {
             children: [
               for (final session in _viewModel.sessions)
                 Expanded(child: _sessionControls(session)),
-          ],
+            ],
           ),
         ),
         // Gợi ý phím tắt - chỉ hiển thị khi đủ chỗ (một thiết bị).
@@ -371,15 +385,12 @@ class _DeviceTab extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final session = viewModel.sessions[index];
     final selected = index == viewModel.activeIndex;
-    final stateColor =
-        AppColors.stateColor(isDark, session.state.value.name);
+    final stateColor = AppColors.stateColor(isDark, session.state.value.name);
 
     return Padding(
       padding: const EdgeInsets.only(right: 8),
       child: Material(
-        color: selected
-            ? scheme.surfaceContainerHigh
-            : Colors.transparent,
+        color: selected ? scheme.surfaceContainerHigh : Colors.transparent,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(9),
           side: BorderSide(
@@ -403,8 +414,7 @@ class _DeviceTab extends StatelessWidget {
                   'Thiết bị ${index + 1}',
                   style: TextStyle(
                     fontSize: 12.5,
-                    fontWeight:
-                        selected ? FontWeight.w600 : FontWeight.w500,
+                    fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
                     color: selected
                         ? scheme.onSurface
                         : scheme.onSurfaceVariant,

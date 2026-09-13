@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+
 import '../models/scrcpy_options.dart';
 import '../models/scrcpy_state.dart';
 
@@ -31,6 +32,9 @@ abstract class ScrcpySession {
 
 /// Quản lý nhiều phiên kết nối cùng lúc.
 abstract class ScrcpyService {
+  /// Được gọi khi người dùng nhấn "Kết nối thiết bị" từ panel Flutter.
+  void Function()? onConnectPressed;
+
   /// Được gọi khi bất kỳ phiên nào báo thay đổi trạng thái.
   void Function(ScrcpySession session, ScrcpyState state)? onStateChanged;
 

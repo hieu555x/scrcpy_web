@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+
 import '../models/scrcpy_options.dart';
 import '../models/scrcpy_state.dart';
 import 'scrcpy_service.dart';
@@ -7,8 +8,9 @@ import 'scrcpy_service.dart';
 class _StubSession implements ScrcpySession {
   static int _counter = 0;
 
-  final ValueNotifier<ScrcpyState> _state =
-      ValueNotifier<ScrcpyState>(ScrcpyState.disconnected);
+  final ValueNotifier<ScrcpyState> _state = ValueNotifier<ScrcpyState>(
+    ScrcpyState.disconnected,
+  );
 
   @override
   final String id = 'stub-${_counter++}';
@@ -51,6 +53,9 @@ class ScrcpyServiceStub implements ScrcpyService {
 
   @override
   void Function(ScrcpySession session, bool muted)? onMuteStateChanged;
+
+  @override
+  void Function()? onConnectPressed;
 }
 
 ScrcpyService get scrcpyService => ScrcpyServiceStub();
