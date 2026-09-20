@@ -32,6 +32,9 @@ class _StubSession implements ScrcpySession {
 
   @override
   void setMuted(bool muted) {}
+
+  @override
+  void setLocale(String locale) {}
 }
 
 /// Implementation rỗng cho các nền tảng không phải web.
@@ -56,6 +59,9 @@ class ScrcpyServiceStub implements ScrcpyService {
 
   @override
   void Function()? onConnectPressed;
+
+  @override
+  void setLocale(String locale) {}
 }
 
 ScrcpyService get scrcpyService => ScrcpyServiceStub();

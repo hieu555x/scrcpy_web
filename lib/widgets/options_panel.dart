@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../models/scrcpy_options.dart';
 import '../theme/app_theme.dart';
+import '../viewmodels/locale_controller.dart';
+import '../l10n/generated/app_localizations.dart';
 
 /// Panel tùy chọn kết nối hiển thị inline trên giao diện Flutter.
 ///
@@ -12,6 +14,7 @@ class OptionsPanel extends StatefulWidget {
   final ValueChanged<ScrcpyOptions> onOptionsChanged;
   final VoidCallback onConnect;
   final bool expanded;
+  final LocaleController? localeController;
 
   const OptionsPanel({
     super.key,
@@ -19,6 +22,7 @@ class OptionsPanel extends StatefulWidget {
     required this.onOptionsChanged,
     required this.onConnect,
     this.expanded = false,
+    this.localeController,
   });
 
   @override
@@ -122,6 +126,7 @@ class _OptionsPanelState extends State<OptionsPanel>
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final accent = isDark ? AppColors.mint : AppColors.mintDeep;
     final scheme = Theme.of(context).colorScheme;
+    final t = AppLocalizations.of(context);
 
     final content = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -147,7 +152,7 @@ class _OptionsPanelState extends State<OptionsPanel>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Tùy chọn kết nối',
+                    t!.connectOptionsTitle,
                     style: TextStyle(
                       fontFamily: AppFonts.display,
                       fontSize: 15,
@@ -156,7 +161,7 @@ class _OptionsPanelState extends State<OptionsPanel>
                     ),
                   ),
                   Text(
-                    'Cấu hình trước khi kết nối — tự lưu vào localStorage',
+                    t.connectOptionsPanelSubtitle,
                     style: TextStyle(
                       fontSize: 11.5,
                       color: scheme.onSurfaceVariant,
@@ -178,30 +183,30 @@ class _OptionsPanelState extends State<OptionsPanel>
         const SizedBox(height: 16),
 
         // Video section
-        _SectionTitle('Video'),
+        _SectionTitle(t.sectionVideo),
         _OptionRow(
-          label: 'Bật video',
-          desc: 'Luồng video từ điện thoại',
+          label: t.labelVideoEnable,
+          desc: t.descVideoEnable,
           child: _Toggle(
             value: _opts.video,
             onChanged: (v) => _update('video', v),
           ),
         ),
         _OptionRow(
-          label: 'Độ phân giải',
+          label: t.labelResolution,
           child: _PillSelect(
             value: _opts.resolution,
-            options: const [
-              _PillOption('default', 'Mặc định (1600)'),
-              _PillOption('original', 'Theo thiết bị'),
-              _PillOption('custom', 'Tùy chỉnh'),
+            options: [
+              _PillOption('default', t.resolutionDefault),
+              _PillOption('original', t.resolutionOriginal),
+              _PillOption('custom', t.resolutionCustom),
             ],
             onChanged: (v) => _update('resolution', v),
           ),
         ),
         if (_isCustomRes) ...[
           _OptionRow(
-            label: 'Kích thước tùy chỉnh',
+            label: t.labelCustomSize,
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -225,7 +230,7 @@ class _OptionsPanelState extends State<OptionsPanel>
           ),
         ],
         _OptionRow(
-          label: 'Video bitrate',
+          label: t.labelVideoBitrate,
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -251,7 +256,7 @@ class _OptionsPanelState extends State<OptionsPanel>
           ),
         ),
         _OptionRow(
-          label: 'FPS tối đa',
+          label: t.labelMaxFps,
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -262,7 +267,7 @@ class _OptionsPanelState extends State<OptionsPanel>
                   max: 120,
                   divisions: 12,
                   label: _opts.maxFps == 0
-                      ? 'Không giới hạn'
+                      ? t.unlimited
                       : '${_opts.maxFps} fps',
                   activeColor: accent,
                   onChanged: (v) => _update('maxFps', v.round()),
@@ -283,17 +288,17 @@ class _OptionsPanelState extends State<OptionsPanel>
         const SizedBox(height: 8),
 
         // Audio section
-        _SectionTitle('Âm thanh'),
+        _SectionTitle(t.sectionAudio),
         _OptionRow(
-          label: 'Bật âm thanh',
-          desc: 'Phát âm thanh từ điện thoại',
+          label: t.labelAudioEnable,
+          desc: t.descAudioEnable,
           child: _Toggle(
             value: _opts.audio,
             onChanged: (v) => _update('audio', v),
           ),
         ),
         _OptionRow(
-          label: 'Audio codec',
+          label: t.labelAudioCodec,
           child: _PillSelect(
             value: _opts.audioCodec,
             options: const [
@@ -305,7 +310,7 @@ class _OptionsPanelState extends State<OptionsPanel>
           ),
         ),
         _OptionRow(
-          label: 'Audio bitrate',
+          label: t.labelAudioBitrate,
           child: _MiniInput(
             value: _formatBitRate(_opts.audioBitRate),
             onChanged: (v) {
@@ -316,14 +321,17 @@ class _OptionsPanelState extends State<OptionsPanel>
           ),
         ),
         _OptionRow(
-          label: 'Nguồn âm thanh',
+          label: t.labelAudioSource,
           child: _PillSelect(
             value: _opts.audioSource,
-            options: const [
-              _PillOption('output', 'Loa'),
-              _PillOption('playback', 'Playback'),
-              _PillOption('mic-unprocessed', 'Mic'),
-              _PillOption('mic-camcorder', 'Mic camcorder'),
+            options: [
+              _PillOption('output', t.audioSourceSpeaker),
+              _PillOption('playback', t.audioSourcePlayback),
+              _PillOption('mic-unprocessed', t.audioSourceMic),
+              _PillOption(
+                'mic-camcorder',
+                t.audioSourceMicCamcorder,
+              ),
             ],
             onChanged: (v) => _update('audioSource', v),
           ),
@@ -332,41 +340,41 @@ class _OptionsPanelState extends State<OptionsPanel>
         const SizedBox(height: 8),
 
         // Screen section
-        _SectionTitle('Màn hình'),
+        _SectionTitle(t.sectionScreen),
         _OptionRow(
-          label: 'Điều khiển',
-          desc: 'Chuột / bàn phím',
+          label: t.labelControl,
+          desc: t.descControl,
           child: _Toggle(
             value: _opts.control,
             onChanged: (v) => _update('control', v),
           ),
         ),
         _OptionRow(
-          label: 'Clipboard sync',
-          desc: 'Sao chép/dán 2 chiều',
+          label: t.labelClipboard,
+          desc: t.descClipboard,
           child: _Toggle(
             value: _opts.clipboardAutosync,
             onChanged: (v) => _update('clipboardAutosync', v),
           ),
         ),
         _OptionRow(
-          label: 'Stay awake',
-          desc: 'Giữ màn hình điện thoại sáng',
+          label: t.labelStayAwake,
+          desc: t.descStayAwake,
           child: _Toggle(
             value: _opts.stayAwake,
             onChanged: (v) => _update('stayAwake', v),
           ),
         ),
         _OptionRow(
-          label: 'Hiển thị điểm chạm',
-          desc: 'Hiện vết chạm khi điều khiển',
+          label: t.labelShowTouches,
+          desc: t.descShowTouches,
           child: _Toggle(
             value: _opts.showTouches,
             onChanged: (v) => _update('showTouches', v),
           ),
         ),
         _OptionRow(
-          label: 'Xoay màn hình',
+          label: t.labelRotation,
           child: _PillSelect(
             value: _opts.angle.toString(),
             options: const [
@@ -382,10 +390,10 @@ class _OptionsPanelState extends State<OptionsPanel>
         const SizedBox(height: 8),
 
         // Camera section
-        _SectionTitle('Camera'),
+        _SectionTitle(t.sectionCamera),
         _OptionRow(
-          label: 'Camera mirroring',
-          desc: 'Hiển thị camera sau',
+          label: t.labelCameraMirror,
+          desc: t.descCameraMirror,
           child: _Toggle(
             value: _opts.cameraMirror,
             onChanged: (v) => _update('cameraMirror', v),
@@ -400,7 +408,7 @@ class _OptionsPanelState extends State<OptionsPanel>
           child: FilledButton.icon(
             onPressed: widget.onConnect,
             icon: const Icon(Icons.usb, size: 18),
-            label: const Text('Kết nối thiết bị'),
+            label: Text(t.connectDevice),
             style: FilledButton.styleFrom(
               backgroundColor: accent,
               foregroundColor: scheme.onPrimary,
@@ -563,7 +571,7 @@ class _Toggle extends StatelessWidget {
         child: Align(
           alignment: value ? Alignment.centerRight : Alignment.centerLeft,
           child: Padding(
-            padding: EdgeInsets.only(right: value ? 3 : 3, left: value ? 3 : 3),
+            padding: const EdgeInsets.only(right: 3, left: 3),
             child: Container(
               width: 16,
               height: 16,
@@ -599,7 +607,6 @@ class _PillSelect extends StatelessWidget {
       (o) => o.value == value,
       orElse: () => options.first,
     );
-
     return MenuAnchor(
       builder: (context, controller, child) {
         return GestureDetector(

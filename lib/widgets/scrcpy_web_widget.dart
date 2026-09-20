@@ -16,8 +16,13 @@ import 'empty_state_hero.dart';
 /// san khau mirror chiem toi da khong gian, dock dieu khien duoi day.
 class ScrcpyWebWidget extends StatefulWidget {
   final ThemeController themeController;
+  final LocaleController localeController;
 
-  const ScrcpyWebWidget({super.key, required this.themeController});
+  const ScrcpyWebWidget({
+    super.key,
+    required this.themeController,
+    required this.localeController,
+  });
 
   @override
   State<ScrcpyWebWidget> createState() => _ScrcpyWebWidgetState();
@@ -39,12 +44,20 @@ class _ScrcpyWebWidgetState extends State<ScrcpyWebWidget> {
         });
       }
     };
+    // Lắng nghe thay đổi locale: gửi xuống tất cả iframe đang mở.
+    widget.localeController.addListener(_onLocaleChanged);
   }
 
   @override
   void dispose() {
+    widget.localeController.removeListener(_onLocaleChanged);
     _viewModel.dispose();
     super.dispose();
+  }
+
+  void _onLocaleChanged() {
+    final lang = widget.localeController.locale.languageCode;
+    _viewModel.setLocale(lang);
   }
 
   bool get _isDark => widget.themeController.isDark;
@@ -102,7 +115,7 @@ class _ScrcpyWebWidgetState extends State<ScrcpyWebWidget> {
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
                       child: _viewModel.sessions.isEmpty
-                          ? EmptyStateHero(onConnect: _showOptions)
+                          ? EmptyStateHero(onConnect: _addSession)
                           : _buildStage(context),
                     ),
                   ),
@@ -151,11 +164,13 @@ class _ScrcpyWebWidgetState extends State<ScrcpyWebWidget> {
         children: [
           BrandMark(isDark: _isDark),
           const Spacer(),
+          LocaleToggle(localeController: widget.localeController),
+          const SizedBox(width: 8),
           IconButton(
             onPressed: kIsWeb ? _toggleTheme : null,
             tooltip: _isDark
-                ? 'Chuyển sang giao diện sáng'
-                : 'Chuyển sang giao diện tối',
+                ? AppLocalizations.of(context)!.toggleTheme
+                : AppLocalizations.of(context)!.toggleTheme,
             icon: Icon(
               _isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
               size: 20,
@@ -327,17 +342,17 @@ class _ScrcpyWebWidgetState extends State<ScrcpyWebWidget> {
                 if (state == ScrcpyState.connected) ...[
                   _NavButton(
                     icon: Icons.arrow_back_ios_new_rounded,
-                    tooltip: 'Back (Esc)',
+                    tooltip: AppLocalizations.of(context)!.backTooltip,
                     onTap: () => session.sendKeyEvent('back'),
                   ),
                   _NavButton(
                     icon: Icons.home_outlined,
-                    tooltip: 'Home (chuột giữa)',
+                    tooltip: AppLocalizations.of(context)!.homeTooltip,
                     onTap: () => session.sendKeyEvent('home'),
                   ),
                   _NavButton(
                     icon: Icons.apps,
-                    tooltip: 'Mở danh sách ứng dụng',
+                    tooltip: AppLocalizations.of(context)!.appsTooltip,
                     onTap: () => session.sendKeyEvent('apps'),
                   ),
                   _NavButton(
@@ -345,14 +360,14 @@ class _ScrcpyWebWidgetState extends State<ScrcpyWebWidget> {
                         ? Icons.volume_off_rounded
                         : Icons.volume_up_rounded,
                     tooltip: _muteStates[session.id] == true
-                        ? 'Bật tiếng'
-                        : 'Tắt tiếng',
+                        ? AppLocalizations.of(context)!.unmuteTooltip
+                        : AppLocalizations.of(context)!.muteTooltip,
                     onTap: () => _toggleMute(session.id),
                   ),
                   const SizedBox(width: 6),
                   _NavButton(
                     icon: Icons.link_off_rounded,
-                    tooltip: 'Ngắt kết nối thiết bị',
+                    tooltip: AppLocalizations.of(context)!.disconnectTooltip,
                     danger: true,
                     onTap: session.disconnect,
                   ),

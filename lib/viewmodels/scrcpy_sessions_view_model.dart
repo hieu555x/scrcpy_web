@@ -19,6 +19,11 @@ class ScrcpySessionsViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Khi locale thay đổi, gửi xuống tất cả iframe đang mở.
+  void setLocale(String locale) {
+    service.setLocale(locale);
+  }
+
   int _activeIndex = 0;
 
   ScrcpySessionsViewModel(this.service) {

@@ -1,24 +1,38 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:scrcpy_web/l10n/generated/app_localizations.dart';
 import 'package:scrcpy_web/main.dart';
+import 'package:scrcpy_web/services/settings_service_stub.dart';
+import 'package:scrcpy_web/viewmodels/locale_controller.dart';
 import 'package:scrcpy_web/viewmodels/theme_controller.dart';
 import 'package:scrcpy_web/widgets/deck_widgets.dart';
 import 'package:scrcpy_web/widgets/scrcpy_web_widget.dart';
 
 void main() {
   testWidgets('Smoke test: build ScrcpyWebWidget', (WidgetTester tester) async {
-    final themeController = ThemeController(
-      settings: null,
-    ); // VM → stub service
+    final localeController = LocaleController(settings: SettingsServiceStub());
+    final themeController = ThemeController(settings: SettingsServiceStub());
 
     await tester.pumpWidget(
-      ScrcpyWebApp(themeController: themeController),
+      MaterialApp(
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: supportedLocales,
+        locale: const Locale('en'),
+        home: ScrcpyWebApp(
+          themeController: themeController,
+          localeController: localeController,
+        ),
+      ),
     );
-    // Cho hiệu ứng FadeIn chạy xong.
+    // Co效 ứng FadeIn chạy xong.
     await tester.pumpAndSettle();
 
-    expect(find.text('Scrcpy Web'), findsOneWidget);
-    expect(find.text('Kết nối thiết bị'), findsOneWidget);
+    expect(find.textContaining('Scrcpy Web'), findsOneWidget);
+    expect(
+      find.byType(LocaleToggle),
+      findsOneWidget,
+    );
     expect(find.byType(ScrcpyWebWidget), findsOneWidget);
     expect(find.byType(AppBar), findsNothing);
   });
@@ -39,14 +53,18 @@ void main() {
         await tester.pumpWidget(
           const MaterialApp(
             home: Scaffold(
-              body: Center(child: SignalDot(color: Colors.red, pulse: true)),
+              body: Center(
+                child: SignalDot(color: Colors.red, pulse: true),
+              ),
             ),
           ),
         );
         await tester.pump();
         await tester.pumpWidget(
           const MaterialApp(
-            home: Scaffold(body: Center(child: SignalDot(color: Colors.red))),
+            home: Scaffold(
+              body: Center(child: SignalDot(color: Colors.red)),
+            ),
           ),
         );
         await tester.pump();

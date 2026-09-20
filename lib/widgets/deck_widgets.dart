@@ -1,12 +1,18 @@
 import 'dart:async';
-
 import 'package:flutter/material.dart';
+
 import '../models/scrcpy_state.dart';
 import '../theme/app_theme.dart';
+import '../l10n/generated/app_localizations.dart';
+import '../viewmodels/locale_controller.dart' show LocaleController;
+
+// Re-export locale helpers so consumers can use them without importing
+// the generated directory twice.
+export '../l10n/generated/app_localizations.dart';
+export '../viewmodels/locale_controller.dart' show LocaleController, supportedLocales, appLocalizationsDelegates;
 
 /// Chấm tín hiệu — phần tử nhận diện lặp lại khắp giao diện:
 /// tab thiết bị, chip trạng thái, dock điều khiển.
-/// Nhịp pulse chỉ chạy khi đang kết nối; tôn trọng giảm chuyển động.
 class SignalDot extends StatefulWidget {
   final Color color;
   final bool pulse;
@@ -170,6 +176,7 @@ class BrandMark extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final t = AppLocalizations.of(context);
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -188,7 +195,7 @@ class BrandMark extends StatelessWidget {
         ),
         const SizedBox(width: 10),
         Text(
-          'Scrcpy Web',
+          t!.appTitleShort,
           style: TextStyle(
             fontFamily: AppFonts.display,
             fontSize: 16.5,
@@ -220,6 +227,34 @@ class BrandMark extends StatelessWidget {
   }
 }
 
+/// Nút chuyển ngôn ngữ EN / VI trên thanh trên.
+class LocaleToggle extends StatelessWidget {
+  final LocaleController localeController;
+
+  const LocaleToggle({super.key, required this.localeController});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final icon = localeController.isVietnamese
+        ? const Text('VN', style: TextStyle(fontSize: 11, fontFamily: AppFonts.mono))
+        : const Text('EN', style: TextStyle(fontSize: 11, fontFamily: AppFonts.mono));
+    return Tooltip(
+      message: localeController.isVietnamese
+          ? AppLocalizations.of(context)!.localeEnglish
+          : AppLocalizations.of(context)!.localeVietnamese,
+      child: IconButton(
+        onPressed: localeController.toggleLocale,
+        icon: icon,
+        color: scheme.onSurfaceVariant,
+        style: IconButton.styleFrom(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+        ),
+      ),
+    );
+  }
+}
+
 /// Nút hành động chính "Kết nối thiết bị" trên thanh trên.
 class ConnectButton extends StatelessWidget {
   final VoidCallback? onPressed;
@@ -229,10 +264,11 @@ class ConnectButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final t = AppLocalizations.of(context);
     return FilledButton.icon(
       onPressed: onPressed,
       icon: const Icon(Icons.usb, size: 17),
-      label: const Text('Kết nối thiết bị'),
+      label: Text(t!.connectDevice),
       style: FilledButton.styleFrom(
         backgroundColor: scheme.primary,
         foregroundColor: scheme.onPrimary,
@@ -255,22 +291,16 @@ class StatusChip extends StatelessWidget {
 
   const StatusChip({super.key, required this.state, required this.isDark});
 
-  String get _label {
-    switch (state) {
-      case ScrcpyState.connected:
-        return 'ĐÃ KẾT NỐI';
-      case ScrcpyState.connecting:
-        return 'ĐANG KẾT NỐI';
-      case ScrcpyState.error:
-        return 'LỖI';
-      case ScrcpyState.disconnected:
-        return 'CHƯA KẾT NỐI';
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
     final color = AppColors.stateColor(isDark, state.name);
+    final label = switch (state) {
+      ScrcpyState.connected => t.statusConnected,
+      ScrcpyState.connecting => t.statusConnecting,
+      ScrcpyState.error => t.statusError,
+      ScrcpyState.disconnected => t.statusDisconnected,
+    };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
@@ -283,7 +313,7 @@ class StatusChip extends StatelessWidget {
           SignalDot(color: color, pulse: state == ScrcpyState.connecting),
           const SizedBox(width: 7),
           Text(
-            _label,
+            label,
             style: TextStyle(
               fontFamily: AppFonts.mono,
               fontSize: 10.5,

@@ -53,6 +53,11 @@ class ScrcpyWebSession implements ScrcpySession {
     _postToFrame({'type': 'setMuted', 'muted': muted});
   }
 
+  @override
+  void setLocale(String locale) {
+    _postToFrame({'type': 'locale', 'locale': locale});
+  }
+
   void _postToFrame(Map<String, Object> message) {
     final web.Window? frameWindow = iframe.contentWindow;
     if (frameWindow == null) return;
@@ -120,6 +125,17 @@ class ScrcpyWebService implements ScrcpyService {
   @override
   void Function()? onConnectPressed;
 
+  /// Locale hiện tại để gửi xuống iframe khi tạo session mới.
+  String _locale = 'vi';
+
+  /// Cập nhật locale và gửi xuống tất cả iframe đang mở.
+  void setLocale(String locale) {
+    _locale = locale;
+    for (final session in _sessions.values) {
+      session._postToFrame({'type': 'locale', 'locale': locale});
+    }
+  }
+
   @override
   ScrcpySession createSession({ScrcpyOptions? options}) {
     _ensureRegistered();
@@ -140,6 +156,8 @@ class ScrcpyWebService implements ScrcpyService {
       options: options ?? ScrcpyOptions.defaults,
     );
     _sessions[id] = session;
+    // Gửi locale hiện tại xuống iframe mới tạo.
+    session._postToFrame({'type': 'locale', 'locale': _locale});
     _ensureListening();
     markActive(session);
     return session;

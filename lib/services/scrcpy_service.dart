@@ -28,6 +28,9 @@ abstract class ScrcpySession {
 
   /// Bật/tắt tiếng cho thiết bị này.
   void setMuted(bool muted);
+
+  /// Áp dụng locale cho iframe (chỉ có hiệu lực trên web).
+  void setLocale(String locale);
 }
 
 /// Quản lý nhiều phiên kết nối cùng lúc.
@@ -53,4 +56,7 @@ abstract class ScrcpyService {
 
   /// Đánh dấu phiên đang hoạt động (layout tab sẽ hiển thị phiên này).
   void markActive(ScrcpySession session);
+
+  /// Áp dụng locale cho tất cả iframe đang mở.
+  void setLocale(String locale);
 }
