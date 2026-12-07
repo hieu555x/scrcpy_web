@@ -154,31 +154,47 @@ class _ScrcpyWebWidgetState extends State<ScrcpyWebWidget> {
   Widget _buildTopBar(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Container(
-      height: 56,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
       decoration: BoxDecoration(
         color: scheme.surfaceContainerLowest,
         border: Border(bottom: BorderSide(color: scheme.outlineVariant)),
       ),
-      child: Row(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          BrandMark(isDark: _isDark),
-          const Spacer(),
-          LocaleToggle(localeController: widget.localeController),
-          const SizedBox(width: 8),
-          IconButton(
-            onPressed: kIsWeb ? _toggleTheme : null,
-            tooltip: _isDark
-                ? AppLocalizations.of(context)!.toggleTheme
-                : AppLocalizations.of(context)!.toggleTheme,
-            icon: Icon(
-              _isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
-              size: 20,
-            ),
-            color: scheme.onSurfaceVariant,
+          Row(
+            children: [
+              BrandMark(isDark: _isDark),
+              const Spacer(),
+              LocaleToggle(localeController: widget.localeController),
+              const SizedBox(width: 8),
+              IconButton(
+                onPressed: kIsWeb ? _toggleTheme : null,
+                tooltip: AppLocalizations.of(context)!.toggleTheme,
+                icon: Icon(
+                  _isDark
+                      ? Icons.light_mode_outlined
+                      : Icons.dark_mode_outlined,
+                  size: 20,
+                ),
+                color: scheme.onSurfaceVariant,
+              ),
+              const SizedBox(width: 8),
+              ConnectButton(onPressed: kIsWeb ? _addSession : null),
+              const SizedBox(width: 4),
+              // Nút gợi ý phím tắt — chỉ hiện tooltip khi hover.
+              if (_viewModel.sessions.isNotEmpty)
+                Tooltip(
+                  message: AppLocalizations.of(context)!.shortcutsHint,
+                  preferBelow: false,
+                  child: IconButton(
+                    icon: const Icon(Icons.help_outline, size: 18),
+                    color: scheme.onSurfaceVariant,
+                    onPressed: null,
+                  ),
+                ),
+              const SizedBox(width: 8),
+            ],
           ),
-          const SizedBox(width: 8),
-          ConnectButton(onPressed: kIsWeb ? _addSession : null),
         ],
       ),
     );
@@ -280,7 +296,6 @@ class _ScrcpyWebWidgetState extends State<ScrcpyWebWidget> {
 
   Widget _buildControlDock(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final single = _viewModel.sessions.length == 1;
 
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 16),
@@ -290,39 +305,11 @@ class _ScrcpyWebWidgetState extends State<ScrcpyWebWidget> {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: scheme.outlineVariant),
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              for (final session in _viewModel.sessions)
-                Expanded(child: _sessionControls(session)),
-            ],
-          ),
-          // Gợi ý phím tắt - chỉ hiển thị khi đủ chỗ (một thiết bị).
-          if (single)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(0, 8, 0, 0),
-              child: SizedBox(
-                height: 18,
-                child: Row(
-                  children: [
-                    const Spacer(),
-                    Text(
-                      'Esc = Back   ·   Chuột phải = Back   ·   '
-                      'Chuột giữa = Home',
-                      style: TextStyle(
-                        fontFamily: AppFonts.mono,
-                        fontSize: 10.5,
-                        letterSpacing: 0.3,
-                        color: scheme.onSurfaceVariant.withAlpha(160),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+          for (final session in _viewModel.sessions)
+            Expanded(child: _sessionControls(session)),
         ],
       ),
     );
