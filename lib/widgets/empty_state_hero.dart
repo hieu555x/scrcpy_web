@@ -17,30 +17,26 @@ class EmptyStateHero extends StatelessWidget {
 
     return Center(
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 640),
+        constraints: const BoxConstraints(maxWidth: 600),
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              // Icon box — dùng primaryContainer thay vì hard-code
               Container(
-                width: 64,
-                height: 64,
+                width: 68,
+                height: 68,
                 decoration: BoxDecoration(
-                  color: (isDark ? AppColors.mint : AppColors.mintDeep)
-                      .withAlpha(24),
-                  borderRadius: BorderRadius.circular(18),
+                  color: scheme.primaryContainer,
+                  borderRadius: BorderRadius.circular(16),
                   border: Border.all(
-                    color: (isDark ? AppColors.mint : AppColors.mintDeep)
-                        .withAlpha(70),
+                    color: scheme.primary.withAlpha(60),
+                    width: 1.5,
                   ),
                 ),
                 alignment: Alignment.center,
-                child: Icon(
-                  Icons.usb,
-                  size: 30,
-                  color: isDark ? AppColors.mint : AppColors.mintDeep,
-                ),
+                child: Icon(Icons.usb, size: 32, color: scheme.primary),
               ),
               const SizedBox(height: 20),
               Text(
@@ -48,7 +44,7 @@ class EmptyStateHero extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontFamily: AppFonts.display,
-                  fontSize: 26,
+                  fontSize: 24,
                   fontWeight: FontWeight.w700,
                   letterSpacing: -0.5,
                   color: scheme.onSurface,
@@ -65,7 +61,7 @@ class EmptyStateHero extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 28),
-              _Steps(isDark: isDark),
+              _Steps(isDark: isDark, scheme: scheme),
               const SizedBox(height: 28),
               FilledButton.icon(
                 onPressed: onConnect,
@@ -75,9 +71,6 @@ class EmptyStateHero extends StatelessWidget {
                   child: Text(t.connectDevice),
                 ),
                 style: FilledButton.styleFrom(
-                  backgroundColor:
-                      isDark ? AppColors.mint : AppColors.mintDeep,
-                  foregroundColor: scheme.onPrimary,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 20,
                     vertical: 14,
@@ -86,9 +79,7 @@ class EmptyStateHero extends StatelessWidget {
                     fontFamily: AppFonts.body,
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
+                    letterSpacing: 0.1,
                   ),
                 ),
               ),
@@ -102,14 +93,14 @@ class EmptyStateHero extends StatelessWidget {
 
 class _Steps extends StatelessWidget {
   final bool isDark;
+  final ColorScheme scheme;
 
-  const _Steps({required this.isDark});
+  const _Steps({required this.isDark, required this.scheme});
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final accent = isDark ? AppColors.mint : AppColors.mintDeep;
     final t = AppLocalizations.of(context);
+    final accent = scheme.primary;
     final items = [
       ('01', t!.step1Title, t.step1Desc),
       ('02', t.step2Title, t.step2Desc),
@@ -125,9 +116,9 @@ class _Steps extends StatelessWidget {
           ConstrainedBox(
             constraints: const BoxConstraints.tightFor(width: 190),
             child: Container(
-              padding: const EdgeInsets.fromLTRB(12, 12, 12, 14),
+              padding: const EdgeInsets.fromLTRB(14, 14, 14, 16),
               decoration: BoxDecoration(
-                color: scheme.surfaceContainerHigh.withAlpha(90),
+                color: scheme.surfaceContainer,
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: scheme.outlineVariant),
               ),

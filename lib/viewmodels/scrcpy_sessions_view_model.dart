@@ -32,8 +32,7 @@ class ScrcpySessionsViewModel extends ChangeNotifier {
 
   int get activeIndex => _activeIndex;
 
-  ScrcpySession? get active =>
-      sessions.isEmpty ? null : sessions[_activeIndex];
+  ScrcpySession? get active => sessions.isEmpty ? null : sessions[_activeIndex];
 
   void _onStateChanged(ScrcpySession session, ScrcpyState state) {
     // Giao diện lắng nghe từng session.state riêng nên chỉ cần vẽ lại

@@ -35,6 +35,9 @@ class _StubSession implements ScrcpySession {
 
   @override
   void setLocale(String locale) {}
+
+  @override
+  void takeScreenshot() {}
 }
 
 /// Implementation rỗng cho các nền tảng không phải web.

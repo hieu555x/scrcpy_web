@@ -8,10 +8,7 @@ import '../services/settings_service_stub.dart'
     if (dart.library.js_interop) '../services/settings_web_service.dart';
 import '../l10n/generated/app_localizations.dart';
 
-const List<Locale> supportedLocales = [
-  Locale('en'),
-  Locale('vi'),
-];
+const List<Locale> supportedLocales = [Locale('en'), Locale('vi')];
 
 const List<LocalizationsDelegate> appLocalizationsDelegates = [
   AppLocalizations.delegate,
@@ -27,8 +24,8 @@ class LocaleController extends ChangeNotifier {
   Locale _locale;
 
   LocaleController({SettingsService? settings})
-      : settings = settings ?? settingsService,
-        _locale = _resolve(settings ?? settingsService);
+    : settings = settings ?? settingsService,
+      _locale = _resolve(settings ?? settingsService);
 
   Locale get locale => _locale;
 
@@ -43,20 +40,16 @@ class LocaleController extends ChangeNotifier {
 
   void toggleLocale() {
     setLocale(
-      _locale == const Locale('en')
-          ? const Locale('vi')
-          : const Locale('en'),
+      _locale == const Locale('en') ? const Locale('vi') : const Locale('en'),
     );
   }
 
   static Locale _resolve(SettingsService settings) {
     final stored =
-        settings.getString(_storageKey) ??
-        ui.window.locale.toString();
+        settings.getString(_storageKey) ?? ui.window.locale.toString();
     final matched = supportedLocales.firstWhere(
       (l) =>
-          l.languageCode == stored.split('_').first ||
-          l.toString() == stored,
+          l.languageCode == stored.split('_').first || l.toString() == stored,
       orElse: () => const Locale('en'),
     );
     return matched;

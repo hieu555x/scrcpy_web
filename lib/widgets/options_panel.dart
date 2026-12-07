@@ -124,7 +124,7 @@ class _OptionsPanelState extends State<OptionsPanel>
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final accent = isDark ? AppColors.mint : AppColors.mintDeep;
+    final accent = isDark ? AppColors.accent : AppColors.accentDeep;
     final scheme = Theme.of(context).colorScheme;
     final t = AppLocalizations.of(context);
 
@@ -328,10 +328,7 @@ class _OptionsPanelState extends State<OptionsPanel>
               _PillOption('output', t.audioSourceSpeaker),
               _PillOption('playback', t.audioSourcePlayback),
               _PillOption('mic-unprocessed', t.audioSourceMic),
-              _PillOption(
-                'mic-camcorder',
-                t.audioSourceMicCamcorder,
-              ),
+              _PillOption('mic-camcorder', t.audioSourceMicCamcorder),
             ],
             onChanged: (v) => _update('audioSource', v),
           ),
@@ -482,7 +479,7 @@ class _SectionTitle extends StatelessWidget {
           fontSize: 10.5,
           fontWeight: FontWeight.w600,
           letterSpacing: 1.2,
-          color: AppColors.mint,
+          color: AppColors.accent,
         ),
       ),
     );
@@ -550,7 +547,7 @@ class _Toggle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final accent = isDark ? AppColors.mint : AppColors.mintDeep;
+    final accent = isDark ? AppColors.accent : AppColors.accentDeep;
     return GestureDetector(
       onTap: () => onChanged(!value),
       child: AnimatedContainer(
@@ -721,7 +718,7 @@ class _MiniInputState extends State<_MiniInput> {
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(7),
-            borderSide: BorderSide(color: AppColors.mint, width: 1.5),
+            borderSide: BorderSide(color: AppColors.accent, width: 1.5),
           ),
           isDense: true,
           filled: true,

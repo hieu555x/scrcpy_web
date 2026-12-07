@@ -31,6 +31,9 @@ abstract class ScrcpySession {
 
   /// Áp dụng locale cho iframe (chỉ có hiệu lực trên web).
   void setLocale(String locale);
+
+  /// Yêu cầu phiên chụp màn hình và lưu vào clipboard.
+  void takeScreenshot();
 }
 
 /// Quản lý nhiều phiên kết nối cùng lúc.

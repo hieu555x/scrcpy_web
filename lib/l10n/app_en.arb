@@ -16,6 +16,7 @@
   "muteTooltip": "Toggle mute",
   "unmuteTooltip": "Unmute",
   "disconnectTooltip": "Disconnect device",
+  "screenshotTooltip": "Take screenshot",
   "shortcutsHint": "Esc = Back  ·  Right-click = Back  ·  Middle-click = Home",
   "emptyTitle": "Plug in your phone to start",
   "emptySubtitle": "Mirror your screen, forward audio, and control Android right in your browser via WebUSB.",

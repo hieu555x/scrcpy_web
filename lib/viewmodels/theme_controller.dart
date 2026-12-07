@@ -12,9 +12,8 @@ class ThemeController extends ChangeNotifier {
   ThemeMode _mode;
 
   ThemeController({SettingsService? settings})
-      : _settings = settings ?? settingsService,
-        _mode = _parse((settings ?? settingsService)
-            .getString(_storageKey));
+    : _settings = settings ?? settingsService,
+      _mode = _parse((settings ?? settingsService).getString(_storageKey));
 
   ThemeMode get mode => _mode;
 

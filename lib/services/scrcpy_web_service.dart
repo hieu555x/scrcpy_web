@@ -58,6 +58,11 @@ class ScrcpyWebSession implements ScrcpySession {
     _postToFrame({'type': 'locale', 'locale': locale});
   }
 
+  @override
+  void takeScreenshot() {
+    _postToFrame({'type': 'screenshot'});
+  }
+
   void _postToFrame(Map<String, Object> message) {
     final web.Window? frameWindow = iframe.contentWindow;
     if (frameWindow == null) return;
@@ -219,6 +224,8 @@ class ScrcpyWebService implements ScrcpyService {
       onMuteStateChanged?.call(owner, muted);
       return;
     }
+
+    if (type == 'screenshotResult') return;
 
     if (type != 'scrcpyState') return;
 

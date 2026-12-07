@@ -217,12 +217,12 @@ class _ScrcpyWebWidgetState extends State<ScrcpyWebWidget> {
 
     return DecoratedBox(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(color: scheme.outlineVariant),
         color: Colors.black,
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(13),
+        borderRadius: BorderRadius.circular(11),
         child: Stack(
           clipBehavior: Clip.hardEdge,
           children: [
@@ -249,7 +249,7 @@ class _ScrcpyWebWidgetState extends State<ScrcpyWebWidget> {
                                 valueListenable: _viewModel.sessions[i].state,
                                 builder: (context, state, _) => _RegionBadge(
                                   label: 'Thiết bị ${i + 1}',
-                                  stateColor: AppColors.stateColor(
+                                  stateColor: AppColors.signalColor(
                                     _isDark,
                                     state.name,
                                   ),
@@ -282,44 +282,49 @@ class _ScrcpyWebWidgetState extends State<ScrcpyWebWidget> {
     final scheme = Theme.of(context).colorScheme;
     final single = _viewModel.sessions.length == 1;
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-          child: Row(
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainer,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: scheme.outlineVariant),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               for (final session in _viewModel.sessions)
                 Expanded(child: _sessionControls(session)),
             ],
           ),
-        ),
-        // Gợi ý phím tắt - chỉ hiển thị khi đủ chỗ (một thiết bị).
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-          child: SizedBox(
-            height: 18,
-            child: single
-                ? Row(
-                    children: [
-                      const Spacer(),
-                      Text(
-                        'Esc = Back   ·   Chuột phải = Back   ·   '
-                        'Chuột giữa = Home',
-                        style: TextStyle(
-                          fontFamily: AppFonts.mono,
-                          fontSize: 10.5,
-                          letterSpacing: 0.3,
-                          color: scheme.onSurfaceVariant.withAlpha(150),
-                        ),
+          // Gợi ý phím tắt - chỉ hiển thị khi đủ chỗ (một thiết bị).
+          if (single)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(0, 8, 0, 0),
+              child: SizedBox(
+                height: 18,
+                child: Row(
+                  children: [
+                    const Spacer(),
+                    Text(
+                      'Esc = Back   ·   Chuột phải = Back   ·   '
+                      'Chuột giữa = Home',
+                      style: TextStyle(
+                        fontFamily: AppFonts.mono,
+                        fontSize: 10.5,
+                        letterSpacing: 0.3,
+                        color: scheme.onSurfaceVariant.withAlpha(160),
                       ),
-                    ],
-                  )
-                : const SizedBox.shrink(),
-          ),
-        ),
-      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 
@@ -364,6 +369,11 @@ class _ScrcpyWebWidgetState extends State<ScrcpyWebWidget> {
                         : AppLocalizations.of(context)!.muteTooltip,
                     onTap: () => _toggleMute(session.id),
                   ),
+                  _NavButton(
+                    icon: Icons.camera_outlined,
+                    tooltip: AppLocalizations.of(context)!.screenshotTooltip,
+                    onTap: () => session.takeScreenshot(),
+                  ),
                   const SizedBox(width: 6),
                   _NavButton(
                     icon: Icons.link_off_rounded,
@@ -400,21 +410,21 @@ class _DeviceTab extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final session = viewModel.sessions[index];
     final selected = index == viewModel.activeIndex;
-    final stateColor = AppColors.stateColor(isDark, session.state.value.name);
+    final stateColor = AppColors.signalColor(isDark, session.state.value.name);
 
     return Padding(
       padding: const EdgeInsets.only(right: 8),
       child: Material(
         color: selected ? scheme.surfaceContainerHigh : Colors.transparent,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(9),
+          borderRadius: BorderRadius.circular(10),
           side: BorderSide(
             color: selected ? scheme.outline : Colors.transparent,
           ),
         ),
         child: InkWell(
           onTap: () => viewModel.setActive(index),
-          borderRadius: BorderRadius.circular(9),
+          borderRadius: BorderRadius.circular(10),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(11, 0, 5, 0),
             child: Row(
@@ -438,7 +448,7 @@ class _DeviceTab extends StatelessWidget {
                 const SizedBox(width: 2),
                 InkWell(
                   onTap: onClose,
-                  borderRadius: BorderRadius.circular(6),
+                  borderRadius: BorderRadius.circular(8),
                   child: Padding(
                     padding: const EdgeInsets.all(5),
                     child: Icon(
@@ -486,7 +496,7 @@ class _RegionBadge extends StatelessWidget {
             style: TextStyle(
               fontSize: 11.5,
               fontWeight: FontWeight.w600,
-              color: isDark ? AppColors.textHigh : Colors.white,
+              color: isDark ? AppColors.textHigh : AppColors.textHighLight,
             ),
           ),
         ],
@@ -517,8 +527,8 @@ class _NavButton extends StatelessWidget {
       child: IconButton(
         onPressed: onTap,
         icon: Icon(icon, size: 18),
-        color: danger ? AppColors.coral : scheme.onSurfaceVariant,
-        hoverColor: (danger ? AppColors.coral : scheme.primary).withAlpha(30),
+        color: danger ? scheme.error : scheme.onSurfaceVariant,
+        hoverColor: (danger ? scheme.error : scheme.primary).withAlpha(25),
         visualDensity: VisualDensity.compact,
       ),
     );

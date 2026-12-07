@@ -59,6 +59,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get disconnectTooltip => 'Disconnect device';
 
   @override
+  String get screenshotTooltip => 'Take screenshot';
+
+  @override
   String get shortcutsHint =>
       'Esc = Back  ·  Right-click = Back  ·  Middle-click = Home';
 

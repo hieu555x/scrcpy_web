@@ -286,6 +286,7 @@
         height: 100%;
         align-items: center;
         justify-content: center;
+        overflow: hidden;
       }
 
       canvas {
@@ -300,63 +301,6 @@
 
       canvas:focus {
         outline: none;
-      }
-
-      #top-actions {
-        position: absolute;
-        top: 12px;
-        right: 16px;
-        z-index: 10;
-        display: none;
-        flex-direction: column;
-        align-items: flex-end;
-        gap: 8px;
-      }
-
-      .action-btn,
-      .disconnect-btn {
-        border-radius: 999px;
-        font-family:
-          Inter,
-          system-ui,
-          sans-serif;
-        font-size: 0.82rem;
-        font-weight: 600;
-        padding: 7px 14px;
-        backdrop-filter: blur(6px);
-      }
-
-      .action-btn {
-        background-color: rgba(22, 27, 25, 0.78);
-        color: #eaeeeb;
-        border: 1px solid rgba(255, 255, 255, 0.14);
-      }
-
-      body.light .action-btn {
-        background-color: rgba(252, 253, 252, 0.85);
-        color: #18201b;
-        border: 1px solid rgba(0, 0, 0, 0.12);
-      }
-
-      .action-btn:hover:not(:disabled) {
-        background-color: rgba(29, 36, 33, 0.92);
-      }
-
-      body.light .action-btn:hover:not(:disabled) {
-        background-color: #edf1ec;
-      }
-
-      .disconnect-btn {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        background-color: rgba(240, 113, 108, 0.14);
-        color: var(--coral);
-        border: 1px solid rgba(240, 113, 108, 0.45);
-      }
-
-      .disconnect-btn:hover {
-        background-color: rgba(240, 113, 108, 0.26);
       }
 
       @media (prefers-reduced-motion: reduce) {
@@ -576,14 +520,6 @@
 
       <!-- Màn hình điện thoại sau khi khởi chạy thành công -->
       <div id="canvas-container">
-        <div id="top-actions">
-          <button id="btn-disconnect" class="disconnect-btn" title="Ngắt kết nối">
-            ✕ <span data-i18n="btnDisconnect">Ngắt kết nối</span>
-          </button>
-          <button id="btn-screenshot" class="action-btn" title="Chụp toàn bộ màn hình điện thoại và lưu vào clipboard">
-            <span data-i18n="btnScreenshot">Chụp màn hình</span>
-          </button>
-        </div>
         <canvas id="video-canvas" tabindex="-1"></canvas>
       </div>
     </div>
@@ -616,9 +552,7 @@
       const canvasContainer = document.getElementById("canvas-container");
       const videoCanvas = document.getElementById("video-canvas");
       const statusText = document.getElementById("status-text");
-      const btnDisconnect = document.getElementById("btn-disconnect");
-      const btnScreenshot = document.getElementById("btn-screenshot");
-      const topActions = document.getElementById("top-actions");
+
 
       let adbInstance = null;
       let scrcpyClient = null;
@@ -942,7 +876,6 @@
       function showError(message) {
         setupPanel.style.display = "flex";
         canvasContainer.style.display = "none";
-        topActions.style.display = "none";
         setStatus(message, true);
       }
 
@@ -1214,7 +1147,6 @@
 
           setupPanel.style.display = "none";
           canvasContainer.style.display = "flex";
-          topActions.style.display = "flex";
 
           videoStream.stream.pipeTo(videoDecoder.writable).catch((e) => {
             console.error("Lỗi pipe video stream:", e);
@@ -1291,7 +1223,6 @@ videoDecoder = null;
 
         // Reset UI trước để không kẹt người dùng
         canvasContainer.style.display = "none";
-        topActions.style.display = "none";
         setupPanel.style.display = "flex";
 
         const step = async (label, fn) => {
@@ -1770,39 +1701,6 @@ videoDecoder = null;
         }
       }
 
-      btnDisconnect.addEventListener("click", () => cleanup());
-
-      // Chụp toàn bộ màn hình điện thoại (khung hình video gốc) và lưu vào clipboard.
-      function showButtonFeedback(button, text) {
-        const original = button.textContent;
-        button.textContent = text;
-        setTimeout(() => {
-          button.textContent = original;
-          button.disabled = false;
-        }, 1500);
-      }
-
-      btnScreenshot.addEventListener("click", async () => {
-        if (!scrcpyClient || !videoWidth || !videoHeight) return;
-        btnScreenshot.disabled = true;
-        try {
-          const blob = await new Promise((resolve, reject) =>
-            videoCanvas.toBlob(
-              (b) =>
-                b ? resolve(b) : reject(new Error(t("errorScreenshot"))),
-              "image/png",
-            ),
-          );
-          await navigator.clipboard.write([
-            new ClipboardItem({ "image/png": blob }),
-          ]);
-          showButtonFeedback(btnScreenshot, t("btnScreenshotCopied"));
-        } catch (e) {
-          console.error(t("errorScreenshot"), e);
-          showButtonFeedback(btnScreenshot, t("errorScreenshot"));
-        }
-      });
-
       // 5. Nhận sự kiện từ Flutter (phím điều hướng, ngắt kết nối).
       //    Đăng ký MỘT lần duy nhất ở mức top-level, có kiểm tra nguồn gốc.
       window.addEventListener("message", async (event) => {
@@ -1835,6 +1733,30 @@ videoDecoder = null;
           }
         } else if (data.type === "locale") {
           applyLocale(data.locale);
+        } else if (data.type === "screenshot") {
+          if (!scrcpyClient || !videoWidth || !videoHeight) return;
+          try {
+            const blob = await new Promise((resolve, reject) =>
+              videoCanvas.toBlob(
+                (b) =>
+                  b ? resolve(b) : reject(new Error(t("errorScreenshot"))),
+                "image/png",
+              ),
+            );
+            await navigator.clipboard.write([
+              new ClipboardItem({ "image/png": blob }),
+            ]);
+            window.parent.postMessage(
+              { type: "screenshotResult", success: true },
+              window.location.origin,
+            );
+          } catch (e) {
+            console.error(t("errorScreenshot"), e);
+            window.parent.postMessage(
+              { type: "screenshotResult", success: false },
+              window.location.origin,
+            );
+          }
         }
       });
     </script>

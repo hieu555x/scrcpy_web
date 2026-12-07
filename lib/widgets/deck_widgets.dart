@@ -9,7 +9,8 @@ import '../viewmodels/locale_controller.dart' show LocaleController;
 // Re-export locale helpers so consumers can use them without importing
 // the generated directory twice.
 export '../l10n/generated/app_localizations.dart';
-export '../viewmodels/locale_controller.dart' show LocaleController, supportedLocales, appLocalizationsDelegates;
+export '../viewmodels/locale_controller.dart'
+    show LocaleController, supportedLocales, appLocalizationsDelegates;
 
 /// Chấm tín hiệu — phần tử nhận diện lặp lại khắp giao diện:
 /// tab thiết bị, chip trạng thái, dock điều khiển.
@@ -166,8 +167,8 @@ class _FadeInState extends State<FadeIn> {
   }
 }
 
-/// Khối thương hiệu: ô vuông bo góc chứa chấm tín hiệu + wordmark
-/// Space Grotesk + nhãn kỹ thuật WebUSB bằng mono.
+/// Khối thương hiệu: ô vuông bo góc chứa chấm tín hiệu + wordmark.
+/// Bo góc 10px — chuẩn utility UI.
 class BrandMark extends StatelessWidget {
   final bool isDark;
 
@@ -180,46 +181,26 @@ class BrandMark extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
+        // Logo box — accent màu, dot ngược màu
         Container(
-          width: 28,
-          height: 28,
+          width: 30,
+          height: 30,
           decoration: BoxDecoration(
-            color: isDark ? AppColors.mint : AppColors.mintDeep,
+            color: scheme.primary,
             borderRadius: BorderRadius.circular(8),
           ),
           alignment: Alignment.center,
-          child: SignalDot(
-            color: isDark ? AppColors.bg : Colors.white,
-            size: 9,
-          ),
+          child: SignalDot(color: scheme.onPrimary, size: 10),
         ),
         const SizedBox(width: 10),
         Text(
           t!.appTitleShort,
           style: TextStyle(
             fontFamily: AppFonts.display,
-            fontSize: 16.5,
+            fontSize: 16,
             fontWeight: FontWeight.w700,
-            letterSpacing: -0.3,
+            letterSpacing: -0.4,
             color: scheme.onSurface,
-          ),
-        ),
-        const SizedBox(width: 8),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(5),
-            border: Border.all(color: scheme.outlineVariant),
-          ),
-          child: Text(
-            'WEBUSB',
-            style: TextStyle(
-              fontFamily: AppFonts.mono,
-              fontSize: 9.5,
-              fontWeight: FontWeight.w500,
-              letterSpacing: 1,
-              color: scheme.onSurfaceVariant,
-            ),
           ),
         ),
       ],
@@ -237,8 +218,14 @@ class LocaleToggle extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final icon = localeController.isVietnamese
-        ? const Text('VN', style: TextStyle(fontSize: 11, fontFamily: AppFonts.mono))
-        : const Text('EN', style: TextStyle(fontSize: 11, fontFamily: AppFonts.mono));
+        ? const Text(
+            'VN',
+            style: TextStyle(fontSize: 11, fontFamily: AppFonts.mono),
+          )
+        : const Text(
+            'EN',
+            style: TextStyle(fontSize: 11, fontFamily: AppFonts.mono),
+          );
     return Tooltip(
       message: localeController.isVietnamese
           ? AppLocalizations.of(context)!.localeEnglish
@@ -270,21 +257,21 @@ class ConnectButton extends StatelessWidget {
       icon: const Icon(Icons.usb, size: 17),
       label: Text(t!.connectDevice),
       style: FilledButton.styleFrom(
-        backgroundColor: scheme.primary,
-        foregroundColor: scheme.onPrimary,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         textStyle: const TextStyle(
           fontFamily: AppFonts.body,
           fontSize: 13,
           fontWeight: FontWeight.w600,
+          letterSpacing: 0.1,
         ),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
     );
   }
 }
 
-/// Trạng thái kết nối dạng chữ mono in hoa kèm chấm tín hiệu.
+/// Trạng thái kết nối dạng chữ mono kèm chấm tín hiệu.
+/// Dùng semantic color từ scheme thay vì hard-code.
 class StatusChip extends StatelessWidget {
   final ScrcpyState state;
   final bool isDark;
@@ -294,7 +281,8 @@ class StatusChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
-    final color = AppColors.stateColor(isDark, state.name);
+    final color = AppColors.signalColor(isDark, state.name);
+    final bg = AppColors.signalBackground(isDark, state.name);
     final label = switch (state) {
       ScrcpyState.connected => t.statusConnected,
       ScrcpyState.connecting => t.statusConnecting,
@@ -304,8 +292,8 @@ class StatusChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(7),
-        color: color.withAlpha(26),
+        borderRadius: BorderRadius.circular(8),
+        color: bg,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

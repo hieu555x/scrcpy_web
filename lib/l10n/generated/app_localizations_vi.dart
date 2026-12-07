@@ -59,6 +59,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get disconnectTooltip => 'Ngắt kết nối thiết bị';
 
   @override
+  String get screenshotTooltip => 'Chụp màn hình';
+
+  @override
   String get shortcutsHint =>
       'Esc = Back  ·  Chuột phải = Back  ·  Chuột giữa = Home';
 

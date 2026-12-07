@@ -16,6 +16,7 @@
   "muteTooltip": "Tắt tiếng",
   "unmuteTooltip": "Bật tiếng",
   "disconnectTooltip": "Ngắt kết nối thiết bị",
+  "screenshotTooltip": "Chụp màn hình",
   "shortcutsHint": "Esc = Back  ·  Chuột phải = Back  ·  Chuột giữa = Home",
   "emptyTitle": "Cắm điện thoại để bắt đầu",
   "emptySubtitle": "Mirror màn hình, truyền âm thanh và điều khiển Android ngay trong trình duyệt qua WebUSB.",

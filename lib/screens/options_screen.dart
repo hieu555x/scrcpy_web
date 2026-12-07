@@ -127,7 +127,7 @@ class _OptionsScreenState extends State<OptionsScreen>
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final isDark = scheme.brightness == Brightness.dark;
-    final accent = isDark ? AppColors.mint : AppColors.mintDeep;
+    final accent = isDark ? AppColors.accent : AppColors.accentDeep;
     final t = AppLocalizations.of(context);
 
     return Scaffold(
@@ -290,9 +290,9 @@ class _OptionsScreenState extends State<OptionsScreen>
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                             Flexible(
-                               child: Slider(
-                                 value: _opts.maxFps.toDouble(),
+                            Flexible(
+                              child: Slider(
+                                value: _opts.maxFps.toDouble(),
                                 min: 0,
                                 max: 120,
                                 divisions: 12,
@@ -499,7 +499,7 @@ class _SectionTitle extends StatelessWidget {
           fontSize: 10.5,
           fontWeight: FontWeight.w600,
           letterSpacing: 1.2,
-          color: AppColors.mint,
+          color: AppColors.accent,
         ),
       ),
     );
@@ -567,7 +567,7 @@ class _Toggle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final accent = isDark ? AppColors.mint : AppColors.mintDeep;
+    final accent = isDark ? AppColors.accent : AppColors.accentDeep;
     return GestureDetector(
       onTap: () => onChanged(!value),
       child: AnimatedContainer(
@@ -734,7 +734,7 @@ class _MiniInputState extends State<_MiniInput> {
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(7),
-            borderSide: BorderSide(color: AppColors.mint, width: 1.5),
+            borderSide: BorderSide(color: AppColors.accent, width: 1.5),
           ),
           isDense: true,
           filled: true,

@@ -194,6 +194,12 @@ abstract class AppLocalizations {
   /// **'Disconnect device'**
   String get disconnectTooltip;
 
+  /// No description provided for @screenshotTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Take screenshot'**
+  String get screenshotTooltip;
+
   /// No description provided for @shortcutsHint.
   ///
   /// In en, this message translates to:
