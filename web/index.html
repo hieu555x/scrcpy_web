@@ -34,6 +34,35 @@
   <link rel="manifest" href="manifest.json">
 </head>
 <body>
-  <script src="flutter_bootstrap.js" async></script>
+  <script>
+    // Polyfill sessionStorage nếu trình duyệt chặn (privacy mode / CORS)
+    (function () {
+      var storage;
+      try {
+        storage = window.sessionStorage;
+        var x = '__ss_test__';
+        storage.setItem(x, x);
+        storage.removeItem(x);
+      } catch (e) {
+        storage = null;
+      }
+      if (storage === null) {
+        var prefix = '__flutter_ses__';
+        var fake = (function () {
+          var store = {};
+          return {
+            getItem: function (key) { return store[prefix + key] || null; },
+            setItem: function (key, value) { store[prefix + key] = String(value); },
+            removeItem: function (key) { delete store[prefix + key]; },
+            clear: function () { Object.keys(store).forEach(function (k) { if (k.startsWith(prefix)) delete store[k]; }); },
+            get length() { var n = 0; Object.keys(store).forEach(function (k) { if (k.startsWith(prefix)) n++; }); return n; },
+            key: function (n) { var i = 0; Object.keys(store).forEach(function (k) { if (k.startsWith(prefix)) { if (i === n) return k.substring(prefix.length); } i++; }); return null; }
+          };
+        })();
+        try { Object.defineProperty(window, 'sessionStorage', { value: fake, configurable: true }); } catch (e) { window.sessionStorage = fake; }
+      }
+    })();
+  </script>
+  <script src="flutter_bootstrap.js"></script>
 </body>
 </html>
