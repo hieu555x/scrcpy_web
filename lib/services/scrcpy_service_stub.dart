@@ -64,7 +64,19 @@ class ScrcpyServiceStub implements ScrcpyService {
   void Function()? onConnectPressed;
 
   @override
+  void Function()? onZoomToggled;
+
+  @override
   void setLocale(String locale) {}
+
+  @override
+  void setTheme(String mode) {}
+
+  @override
+  void setZoomed(bool zoomed) {}
+
+  @override
+  void setZoomTooltip(String tooltip) {}
 }
 
 ScrcpyService get scrcpyService => ScrcpyServiceStub();

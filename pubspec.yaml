@@ -39,6 +39,10 @@ dependencies:
     sdk: flutter
   intl: any
 
+  # Sakura VFX — anime-reactive controls (local path dependency).
+  sakuga_vfx:
+    path: ../sakura_vfx
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

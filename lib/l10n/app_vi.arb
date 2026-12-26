@@ -30,6 +30,7 @@
   "connectOptionsTitle": "Tùy chọn kết nối",
   "connectOptionsSubtitle": "Cấu hình trước khi kết nối",
   "connectOptionsPanelSubtitle": "Cấu hình trước khi kết nối — tự lưu vào localStorage",
+  "optionsPanelCancel": "Hủy",
   "resetDefaults": "Đặt lại mặc định",
   "resetDefaultsTooltip": "Đặt lại mặc định",
   "sectionVideo": "Video",
@@ -68,5 +69,7 @@
   "descCameraMirror": "Hiển thị camera sau",
   "localeLabel": "Ngôn ngữ",
   "localeEnglish": "English",
-  "localeVietnamese": "Tiếng Việt"
+  "localeVietnamese": "Tiếng Việt",
+  "zoomStageTooltip": "Phóng to màn hình",
+  "unzoomStageTooltip": "Thu nhỏ màn hình"
 }

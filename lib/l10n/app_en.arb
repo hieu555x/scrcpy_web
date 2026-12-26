@@ -30,6 +30,7 @@
   "connectOptionsTitle": "Connect Options",
   "connectOptionsSubtitle": "Configure before connecting",
   "connectOptionsPanelSubtitle": "Configure before connecting — auto-saved to localStorage",
+  "optionsPanelCancel": "Cancel",
   "resetDefaults": "Reset to defaults",
   "resetDefaultsTooltip": "Reset to defaults",
   "sectionVideo": "Video",
@@ -68,5 +69,7 @@
   "descCameraMirror": "Show rear camera",
   "localeLabel": "Language",
   "localeEnglish": "English",
-  "localeVietnamese": "Tiếng Việt"
+  "localeVietnamese": "Tiếng Việt",
+  "zoomStageTooltip": "Enlarge screen",
+  "unzoomStageTooltip": "Shrink screen"
 }

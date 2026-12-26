@@ -107,6 +107,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Configure before connecting — auto-saved to localStorage';
 
   @override
+  String get optionsPanelCancel => 'Cancel';
+
+  @override
   String get resetDefaults => 'Reset to defaults';
 
   @override
@@ -222,4 +225,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get localeVietnamese => 'Tiếng Việt';
+
+  @override
+  String get zoomStageTooltip => 'Enlarge screen';
+
+  @override
+  String get unzoomStageTooltip => 'Shrink screen';
 }

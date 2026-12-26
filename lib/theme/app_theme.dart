@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sakuga_vfx/theme/sakura_theme_extension.dart';
 
 /// Token thiết kế "Modern Dark Utility" — theo Apple HIG dark-mode.
 ///
@@ -138,6 +139,10 @@ ThemeData buildAppTheme(Brightness brightness) {
     brightness: brightness,
     scaffoldBackgroundColor: scheme.surfaceContainerLowest,
   );
+
+  // Sakura VFX theme tokens — mapped onto the app's emerald palette so the
+  // sakuga controls keep their spring/impact chrome while matching this app.
+  final sakura = _sakuraTokens(isDark);
 
   final monoLabel = TextStyle(
     fontFamily: AppFonts.mono,
@@ -382,9 +387,66 @@ ThemeData buildAppTheme(Brightness brightness) {
     ),
 
     // --- List tile ---
+    extensions: [sakura],
+
     listTileTheme: ListTileThemeData(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
     ),
+  );
+}
+
+/// Map the Sakura VFX control palette onto this app's "Modern Dark Utility"
+/// emerald tokens, so sakuga controls inherit the app's surfaces instead of
+/// the gallery's pink/violet defaults.
+SakuraThemeExtension _sakuraTokens(bool isDark) {
+  final fill = isDark ? AppColors.surfaceHigh : AppColors.surfaceLight;
+  final ink = isDark ? AppColors.textHigh : AppColors.textHighLight;
+  final shade = isDark ? AppColors.accentMuted : AppColors.accent.withAlpha(60);
+  final shadeDeep = AppColors.accentDeep;
+  final dim = isDark ? AppColors.textMid : AppColors.textMidLight;
+
+  return SakuraThemeExtension(
+    page: isDark ? AppColors.bg : AppColors.bgLight,
+    text: ink,
+    mute: dim,
+    line: isDark ? AppColors.border : AppColors.borderLight,
+    chip: isDark ? AppColors.surface : AppColors.surfaceHighLight,
+    acc: AppColors.accent,
+    fill: fill,
+    shade: shade,
+    shadeDeep: shadeDeep,
+    lineInk: shadeDeep,
+    ink: ink,
+    dim: dim,
+    track: isDark ? AppColors.borderStrong : AppColors.borderLight,
+    newBg: AppColors.accentMuted,
+    newBorder: AppColors.accent.withAlpha(120),
+    fontFamily: AppFonts.body,
+    displayFamily: AppFonts.display,
+    italicDisplay: TextStyle(
+      fontFamily: AppFonts.display,
+      fontSize: 30,
+      height: 1.1,
+      fontWeight: FontWeight.w800,
+      fontStyle: FontStyle.italic,
+      letterSpacing: -0.01,
+      color: ink,
+    ),
+    secHead: TextStyle(
+      fontFamily: AppFonts.display,
+      fontSize: 18,
+      height: 1.1,
+      fontWeight: FontWeight.w800,
+      fontStyle: FontStyle.italic,
+      color: ink,
+    ),
+    lede: TextStyle(
+      fontSize: 15,
+      height: 1.45,
+      fontWeight: FontWeight.w500,
+      color: dim,
+    ),
+    pillLabel: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: ink),
   );
 }

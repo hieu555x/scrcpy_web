@@ -267,8 +267,9 @@ class _OptionsScreenState extends State<OptionsScreen>
                               value: _formatBitRate(_opts.videoBitRate),
                               onChanged: (v) {
                                 final bps = _parseBitRate(v);
-                                if (bps != _opts.videoBitRate)
+                                if (bps != _opts.videoBitRate) {
                                   _update('videoBitRate', bps);
+                                }
                               },
                               width: 80,
                             ),
@@ -344,8 +345,9 @@ class _OptionsScreenState extends State<OptionsScreen>
                           value: _formatBitRate(_opts.audioBitRate),
                           onChanged: (v) {
                             final bps = _parseBitRate(v);
-                            if (bps != _opts.audioBitRate)
+                            if (bps != _opts.audioBitRate) {
                               _update('audioBitRate', bps);
+                            }
                           },
                           width: 80,
                         ),
@@ -450,7 +452,7 @@ class _OptionsScreenState extends State<OptionsScreen>
                     label: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 4),
                       child: Text(
-                        t!.connectDevice,
+                        t.connectDevice,
                         style: const TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w600,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sakuga_vfx/fx/squashy.dart';
 
 import 'services/scrcpy_service_stub.dart'
     if (dart.library.js_interop) 'services/scrcpy_web_service.dart';
@@ -55,6 +56,13 @@ class ScrcpyWebApp extends StatelessWidget {
           themeMode: themeController.mode,
           theme: buildAppTheme(Brightness.light),
           darkTheme: buildAppTheme(Brightness.dark),
+          builder: (context, child) => Stack(
+            children: [
+              ?child,
+              // Global sakuga effects canvas (katakana SFX, bursts, rings).
+              const SakugaFXOverlay(),
+            ],
+          ),
           home: ScrcpyWebWidget(
             themeController: themeController,
             localeController: localeController,

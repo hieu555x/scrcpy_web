@@ -90,10 +90,16 @@ class ScrcpyWebService implements ScrcpyService {
 
   late final web.HTMLDivElement _host = _createHost();
 
+  /// Nút phóng to stage — phần tử DOM thật nằm trong host, nổi trên các
+  /// iframe (z-index) nên nhận được click: Flutter canvas nằm DƯỚI platform
+  /// view nên widget Flutter vẽ trên vùng iframe không bao giờ nhận sự kiện.
+  late final web.HTMLButtonElement _zoomButton = _createZoomButton();
+
   web.HTMLDivElement _createHost() {
     final host = web.document.createElement('div') as web.HTMLDivElement
       ..className = 'scrcpy-frame-host layout-tabs';
     _injectStyles();
+    host.append(_zoomButton);
     return host;
   }
 
@@ -107,6 +113,11 @@ class ScrcpyWebService implements ScrcpyService {
 .scrcpy-frame-host.layout-grid { display: flex; flex-direction: row; }
 .scrcpy-frame-host.layout-grid .scrcpy-frame { flex: 1 1 0%; min-width: 0; border-right: 1px solid rgba(128, 128, 128, 0.35); }
 .scrcpy-frame-host.layout-grid .scrcpy-frame:last-child { border-right: none; }
+.scrcpy-zoom-btn { position: absolute; right: 12px; bottom: 12px; z-index: 10; width: 40px; height: 40px; padding: 0; display: flex; align-items: center; justify-content: center; border: none; border-radius: 999px; background: rgba(30, 39, 34, 0.9); color: #9aa49a; cursor: pointer; transition: filter 0.15s, transform 0.1s; }
+.scrcpy-zoom-btn:hover { filter: brightness(1.2); }
+.scrcpy-zoom-btn:active { transform: translateY(1px); }
+.scrcpy-zoom-btn.light { background: rgba(238, 241, 236, 0.9); color: #4a544d; }
+.scrcpy-zoom-btn svg { display: block; }
 ''';
     web.document.head?.append(style);
   }
@@ -130,16 +141,66 @@ class ScrcpyWebService implements ScrcpyService {
   @override
   void Function()? onConnectPressed;
 
+  @override
+  void Function()? onZoomToggled;
+
   /// Locale hiện tại để gửi xuống iframe khi tạo session mới.
   String _locale = 'vi';
 
   /// Cập nhật locale và gửi xuống tất cả iframe đang mở.
+  @override
   void setLocale(String locale) {
     _locale = locale;
     for (final session in _sessions.values) {
       session._postToFrame({'type': 'locale', 'locale': locale});
     }
   }
+
+  @override
+  void setTheme(String mode) {
+    _zoomButton.classList.toggle('light', mode == 'light');
+    for (final session in _sessions.values) {
+      session.setTheme(mode);
+    }
+  }
+
+  @override
+  void setZoomed(bool zoomed) {
+    // package:web: innerHTML là JSAny → cần chuyển String sang JSString.
+    _zoomButton.innerHTML = (zoomed ? _svgCollapse : _svgExpand).toJS;
+  }
+
+  @override
+  void setZoomTooltip(String tooltip) {
+    _zoomButton.title = tooltip;
+    _zoomButton.setAttribute('aria-label', tooltip);
+  }
+
+  web.HTMLButtonElement _createZoomButton() {
+    final button = web.HTMLButtonElement()
+      ..className = 'scrcpy-zoom-btn'
+      ..type = 'button'
+      ..innerHTML = _svgExpand.toJS;
+    button.addEventListener(
+      'click',
+      ((web.Event event) {
+        onZoomToggled?.call();
+      }).toJS,
+    );
+    return button;
+  }
+
+  // Icon bracket kiểu Material fullscreen, vẽ bằng SVG stroke để không phụ
+  // thuộc font icon: expand = góc hướng ra ngoài, collapse = góc hướng vào.
+  static const String _svgAttrs =
+      'viewBox="0 0 24 24" width="20" height="20" fill="none" '
+      'stroke="currentColor" stroke-width="2" '
+      'stroke-linecap="round" stroke-linejoin="round"';
+
+  static const String _svgExpand =
+      '<svg $_svgAttrs><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>';
+  static const String _svgCollapse =
+      '<svg $_svgAttrs><path d="M8 4v4H4M16 4v4h4M16 20v-4h4M8 20v-4H4"/></svg>';
 
   @override
   ScrcpySession createSession({ScrcpyOptions? options}) {

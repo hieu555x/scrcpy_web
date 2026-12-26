@@ -1,5 +1,3 @@
-import 'dart:ui' as ui;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
@@ -45,8 +43,7 @@ class LocaleController extends ChangeNotifier {
   }
 
   static Locale _resolve(SettingsService settings) {
-    final stored =
-        settings.getString(_storageKey) ?? ui.window.locale.toString();
+    final stored = settings.getString(_storageKey) ?? 'en';
     final matched = supportedLocales.firstWhere(
       (l) =>
           l.languageCode == stored.split('_').first || l.toString() == stored,

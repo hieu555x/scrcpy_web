@@ -278,6 +278,12 @@ abstract class AppLocalizations {
   /// **'Configure before connecting — auto-saved to localStorage'**
   String get connectOptionsPanelSubtitle;
 
+  /// No description provided for @optionsPanelCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get optionsPanelCancel;
+
   /// No description provided for @resetDefaults.
   ///
   /// In en, this message translates to:
@@ -511,6 +517,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tiếng Việt'**
   String get localeVietnamese;
+
+  /// No description provided for @zoomStageTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Enlarge screen'**
+  String get zoomStageTooltip;
+
+  /// No description provided for @unzoomStageTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Shrink screen'**
+  String get unzoomStageTooltip;
 }
 
 class _AppLocalizationsDelegate

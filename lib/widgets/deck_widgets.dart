@@ -250,7 +250,6 @@ class ConnectButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final t = AppLocalizations.of(context);
     return FilledButton.icon(
       onPressed: onPressed,

@@ -108,6 +108,9 @@ class AppLocalizationsVi extends AppLocalizations {
       'Cấu hình trước khi kết nối — tự lưu vào localStorage';
 
   @override
+  String get optionsPanelCancel => 'Hủy';
+
+  @override
   String get resetDefaults => 'Đặt lại mặc định';
 
   @override
@@ -223,4 +226,10 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get localeVietnamese => 'Tiếng Việt';
+
+  @override
+  String get zoomStageTooltip => 'Phóng to màn hình';
+
+  @override
+  String get unzoomStageTooltip => 'Thu nhỏ màn hình';
 }

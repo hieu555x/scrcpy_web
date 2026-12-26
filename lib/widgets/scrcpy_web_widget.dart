@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../models/scrcpy_state.dart';
-import '../screens/options_screen.dart';
 import '../services/scrcpy_service.dart';
 import '../services/scrcpy_service_stub.dart'
     if (dart.library.js_interop) '../services/scrcpy_web_service.dart';
@@ -32,6 +31,9 @@ class _ScrcpyWebWidgetState extends State<ScrcpyWebWidget> {
   late final ScrcpySessionsViewModel _viewModel;
   final Map<String, bool> _muteStates = {};
 
+  /// Chế độ phóng to stage: ẩn thanh trên, dải tab và dock điều khiển.
+  bool _immersive = false;
+
   @override
   void initState() {
     super.initState();
@@ -46,11 +48,24 @@ class _ScrcpyWebWidgetState extends State<ScrcpyWebWidget> {
     };
     // Lắng nghe thay đổi locale: gửi xuống tất cả iframe đang mở.
     widget.localeController.addListener(_onLocaleChanged);
+    // Nút phóng to là phần tử DOM trong host platform view (nổi trên iframe
+    // nên nhận được click); widget Flutter vẽ trên canvas sẽ bị iframe che.
+    scrcpyService.onZoomToggled = _toggleImmersive;
+    // Đồng bộ palette nút zoom DOM theo chế độ sáng/tối lúc khởi động.
+    scrcpyService.setTheme(_currentThemeMode);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Locale đổi → Localizations báo lại dependency: cập nhật tooltip nút zoom.
+    _syncZoomTooltip();
   }
 
   @override
   void dispose() {
     widget.localeController.removeListener(_onLocaleChanged);
+    scrcpyService.onZoomToggled = null;
     _viewModel.dispose();
     super.dispose();
   }
@@ -64,10 +79,14 @@ class _ScrcpyWebWidgetState extends State<ScrcpyWebWidget> {
 
   void _toggleMute(String sessionId) {
     if (!kIsWeb) return;
-    final session = _viewModel.sessions.firstWhere(
-      (s) => s.id == sessionId,
-      orElse: () => null as ScrcpySession,
-    );
+    ScrcpySession? session;
+    for (final s in _viewModel.sessions) {
+      if (s.id == sessionId) {
+        session = s;
+        break;
+      }
+    }
+    if (session == null) return;
     final newMuteState = !(_muteStates[sessionId] ?? false);
     _muteStates[sessionId] = newMuteState;
     session.setMuted(newMuteState);
@@ -76,8 +95,35 @@ class _ScrcpyWebWidgetState extends State<ScrcpyWebWidget> {
 
   String get _currentThemeMode => _isDark ? 'dark' : 'light';
 
+  /// Phóng to chỉ có nghĩa trên web khi đang có thiết bị.
+  bool get _immersiveActive =>
+      _immersive && kIsWeb && _viewModel.sessions.isNotEmpty;
+
+  void _toggleImmersive() {
+    setState(() => _immersive = !_immersive);
+    scrcpyService.setZoomed(_immersiveActive);
+    _syncZoomTooltip();
+  }
+
+  void _syncZoomTooltip() {
+    final t = AppLocalizations.of(context)!;
+    scrcpyService.setZoomTooltip(
+      _immersiveActive ? t.unzoomStageTooltip : t.zoomStageTooltip,
+    );
+  }
+
+  /// Bọc một khối chrome: thu về 0 khi bật chế độ phóng to, mở lại khi tắt
+  /// (AnimatedSize cho đóng/mở mượt).
+  Widget _collapseable({required Alignment alignment, required Widget child}) {
+    return AnimatedSize(
+      duration: const Duration(milliseconds: 250),
+      curve: Curves.easeOutCubic,
+      alignment: alignment,
+      child: _immersiveActive ? const SizedBox.shrink() : child,
+    );
+  }
+
   void _addSession() {
-    if (!kIsWeb) return;
     final session = _viewModel.addSession();
     // Dong bo theme hien tai cho iframe moi tao.
     session.setTheme(_currentThemeMode);
@@ -85,11 +131,8 @@ class _ScrcpyWebWidgetState extends State<ScrcpyWebWidget> {
 
   void _toggleTheme() {
     widget.themeController.toggle();
-    // Ap dung cho toan bo phien dang mo.
-    final mode = _currentThemeMode;
-    for (final session in List.of(_viewModel.sessions)) {
-      session.setTheme(mode);
-    }
+    // Ap dung cho toan bo phien dang mo + nut zoom DOM.
+    scrcpyService.setTheme(_currentThemeMode);
   }
 
   @override
@@ -98,16 +141,24 @@ class _ScrcpyWebWidgetState extends State<ScrcpyWebWidget> {
       body: AnimatedBuilder(
         animation: _viewModel,
         builder: (context, _) => SafeArea(
+          // Single Column: nesting a Column with Expanded children inside
+          // another Column gives unbounded height and breaks layout.
           child: Column(
             children: [
-              FadeIn(child: _buildTopBar(context)),
+              _collapseable(
+                alignment: Alignment.topCenter,
+                child: FadeIn(child: _buildTopBar(context)),
+              ),
               if (!kIsWeb)
                 const Expanded(child: UnsupportedPlatformView())
               else ...[
                 if (_viewModel.sessions.isNotEmpty)
-                  FadeIn(
-                    delay: const Duration(milliseconds: 60),
-                    child: _buildTabStrip(context),
+                  _collapseable(
+                    alignment: Alignment.topCenter,
+                    child: FadeIn(
+                      delay: const Duration(milliseconds: 60),
+                      child: _buildTabStrip(context),
+                    ),
                   ),
                 Expanded(
                   child: FadeIn(
@@ -121,29 +172,16 @@ class _ScrcpyWebWidgetState extends State<ScrcpyWebWidget> {
                   ),
                 ),
                 if (_viewModel.sessions.isNotEmpty)
-                  FadeIn(
-                    delay: const Duration(milliseconds: 180),
-                    child: _buildControlDock(context),
+                  _collapseable(
+                    alignment: Alignment.bottomCenter,
+                    child: FadeIn(
+                      delay: const Duration(milliseconds: 180),
+                      child: _buildControlDock(context),
+                    ),
                   ),
               ],
             ],
           ),
-        ),
-      ),
-    );
-  }
-
-  void _showOptions() {
-    if (!kIsWeb) return;
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => OptionsScreen(
-          options: _viewModel.currentOptions,
-          onOptionsChanged: _viewModel.setGlobalOptions,
-          onConnect: () {
-            Navigator.of(context).pop();
-            _addSession();
-          },
         ),
       ),
     );
@@ -154,47 +192,31 @@ class _ScrcpyWebWidgetState extends State<ScrcpyWebWidget> {
   Widget _buildTopBar(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Container(
+      height: 56,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       decoration: BoxDecoration(
         color: scheme.surfaceContainerLowest,
         border: Border(bottom: BorderSide(color: scheme.outlineVariant)),
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
+      child: Row(
         children: [
-          Row(
-            children: [
-              BrandMark(isDark: _isDark),
-              const Spacer(),
-              LocaleToggle(localeController: widget.localeController),
-              const SizedBox(width: 8),
-              IconButton(
-                onPressed: kIsWeb ? _toggleTheme : null,
-                tooltip: AppLocalizations.of(context)!.toggleTheme,
-                icon: Icon(
-                  _isDark
-                      ? Icons.light_mode_outlined
-                      : Icons.dark_mode_outlined,
-                  size: 20,
-                ),
-                color: scheme.onSurfaceVariant,
-              ),
-              const SizedBox(width: 8),
-              ConnectButton(onPressed: kIsWeb ? _addSession : null),
-              const SizedBox(width: 4),
-              // Nút gợi ý phím tắt — chỉ hiện tooltip khi hover.
-              if (_viewModel.sessions.isNotEmpty)
-                Tooltip(
-                  message: AppLocalizations.of(context)!.shortcutsHint,
-                  preferBelow: false,
-                  child: IconButton(
-                    icon: const Icon(Icons.help_outline, size: 18),
-                    color: scheme.onSurfaceVariant,
-                    onPressed: null,
-                  ),
-                ),
-              const SizedBox(width: 8),
-            ],
+          BrandMark(isDark: _isDark),
+          const Spacer(),
+          LocaleToggle(localeController: widget.localeController),
+          const SizedBox(width: 8),
+          IconButton(
+            onPressed: kIsWeb ? _toggleTheme : null,
+            tooltip: _isDark
+                ? AppLocalizations.of(context)!.toggleTheme
+                : AppLocalizations.of(context)!.toggleTheme,
+            icon: Icon(
+              _isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
+              size: 20,
+            ),
+            color: scheme.onSurfaceVariant,
           ),
+          const SizedBox(width: 8),
+          ConnectButton(onPressed: kIsWeb ? _addSession : null),
         ],
       ),
     );
@@ -233,12 +255,12 @@ class _ScrcpyWebWidgetState extends State<ScrcpyWebWidget> {
 
     return DecoratedBox(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(color: scheme.outlineVariant),
         color: Colors.black,
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(11),
+        borderRadius: BorderRadius.circular(13),
         child: Stack(
           clipBehavior: Clip.hardEdge,
           children: [
@@ -296,28 +318,51 @@ class _ScrcpyWebWidgetState extends State<ScrcpyWebWidget> {
 
   Widget _buildControlDock(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final single = _viewModel.sessions.length == 1;
 
-    return Container(
-      margin: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainer,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: scheme.outlineVariant),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          for (final session in _viewModel.sessions)
-            Expanded(child: _sessionControls(session)),
-        ],
-      ),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              for (final session in _viewModel.sessions)
+                Expanded(child: _sessionControls(session)),
+            ],
+          ),
+        ),
+        // Gợi ý phím tắt - chỉ hiển thị khi đủ chỗ (một thiết bị).
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+          child: SizedBox(
+            height: 18,
+            child: single
+                ? Row(
+                    children: [
+                      const Spacer(),
+                      Text(
+                        'Esc = Back   ·   Chuột phải = Back   ·   '
+                        'Chuột giữa = Home',
+                        style: TextStyle(
+                          fontFamily: AppFonts.mono,
+                          fontSize: 10.5,
+                          letterSpacing: 0.3,
+                          color: scheme.onSurfaceVariant.withAlpha(150),
+                        ),
+                      ),
+                    ],
+                  )
+                : const SizedBox.shrink(),
+          ),
+        ),
+      ],
     );
   }
 
   /// Nhóm điều khiển của một vùng màn hình, chia đều theo cột phía trên.
   Widget _sessionControls(ScrcpySession session) {
-    final isMuted = _muteStates[session.id] ?? false;
     return ValueListenableBuilder<ScrcpyState>(
       valueListenable: session.state,
       builder: (context, state, _) {
@@ -355,11 +400,6 @@ class _ScrcpyWebWidgetState extends State<ScrcpyWebWidget> {
                         ? AppLocalizations.of(context)!.unmuteTooltip
                         : AppLocalizations.of(context)!.muteTooltip,
                     onTap: () => _toggleMute(session.id),
-                  ),
-                  _NavButton(
-                    icon: Icons.camera_outlined,
-                    tooltip: AppLocalizations.of(context)!.screenshotTooltip,
-                    onTap: () => session.takeScreenshot(),
                   ),
                   const SizedBox(width: 6),
                   _NavButton(
@@ -404,14 +444,14 @@ class _DeviceTab extends StatelessWidget {
       child: Material(
         color: selected ? scheme.surfaceContainerHigh : Colors.transparent,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(9),
           side: BorderSide(
             color: selected ? scheme.outline : Colors.transparent,
           ),
         ),
         child: InkWell(
           onTap: () => viewModel.setActive(index),
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(9),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(11, 0, 5, 0),
             child: Row(
@@ -435,7 +475,7 @@ class _DeviceTab extends StatelessWidget {
                 const SizedBox(width: 2),
                 InkWell(
                   onTap: onClose,
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(6),
                   child: Padding(
                     padding: const EdgeInsets.all(5),
                     child: Icon(
@@ -483,7 +523,7 @@ class _RegionBadge extends StatelessWidget {
             style: TextStyle(
               fontSize: 11.5,
               fontWeight: FontWeight.w600,
-              color: isDark ? AppColors.textHigh : AppColors.textHighLight,
+              color: isDark ? AppColors.textHigh : Colors.white,
             ),
           ),
         ],
@@ -514,8 +554,8 @@ class _NavButton extends StatelessWidget {
       child: IconButton(
         onPressed: onTap,
         icon: Icon(icon, size: 18),
-        color: danger ? scheme.error : scheme.onSurfaceVariant,
-        hoverColor: (danger ? scheme.error : scheme.primary).withAlpha(25),
+        color: danger ? AppColors.coral : scheme.onSurfaceVariant,
+        hoverColor: (danger ? AppColors.coral : scheme.primary).withAlpha(30),
         visualDensity: VisualDensity.compact,
       ),
     );

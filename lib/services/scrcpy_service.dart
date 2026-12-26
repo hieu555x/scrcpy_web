@@ -47,6 +47,10 @@ abstract class ScrcpyService {
   /// Được gọi khi trạng thái mute của phiên thay đổi (từ iframe sync).
   void Function(ScrcpySession session, bool muted)? onMuteStateChanged;
 
+  /// Được gọi khi người dùng nhấn nút phóng to stage (phần tử DOM trong
+  /// host — widget Flutter không nhận được click trên platform view).
+  void Function()? onZoomToggled;
+
   /// Tạo một phiên mới (iframe + platform view riêng cho thiết bị mới).
   /// [options] là cấu hình scrcpy do người dùng chọn.
   ScrcpySession createSession({ScrcpyOptions? options});
@@ -62,4 +66,13 @@ abstract class ScrcpyService {
 
   /// Áp dụng locale cho tất cả iframe đang mở.
   void setLocale(String locale);
+
+  /// Áp dụng chế độ sáng/tối cho tất cả iframe và nút zoom DOM trên stage.
+  void setTheme(String mode);
+
+  /// Cập nhật icon nút zoom theo trạng thái phóng to (đổi expand/collapse).
+  void setZoomed(bool zoomed);
+
+  /// Cập nhật tooltip cho nút zoom (theo locale hiện tại).
+  void setZoomTooltip(String tooltip);
 }
